@@ -79,7 +79,7 @@ docker compose up -d
 This runs the rendezvous server behind Caddy with automatic HTTPS, plus a [coturn](https://github.com/coturn/coturn) relay. Open ports 80/tcp, 443/tcp, 3478/tcp+udp and 49160–49200/udp. Then use `wss://relay.example.com` as the server address in both apps.
 
 #### Option B: managed hosting with no server to maintain
-Deploy `render.yaml` on [Render](https://render.com), or run `server/` on any Node host with WebSocket support. Use Cloudflare's TURN service for the relay: create a TURN key in the Cloudflare dashboard (Realtime → TURN) and set `CF_TURN_KEY_ID` and `CF_TURN_API_TOKEN` on the server. Cloudflare relays on ports 3478, 443 and 80, which gets through most corporate firewalls. Avoid free plans that sleep when idle: while the server sleeps, hosts appear offline.
+Deploy `render.yaml` on [Render](https://render.com), or run `server/` on any Node host with WebSocket support. Use Cloudflare's TURN service for the relay: create a TURN key in the Cloudflare dashboard (Realtime → TURN) and set `CF_TURN_KEY_ID` and `CF_TURN_API_TOKEN` on the server. Cloudflare relays on ports 3478, 443 and 80, which gets through most corporate firewalls. `render.yaml` uses Render's free plan, which sleeps after a while without traffic. While it sleeps, hosts appear offline, and waking it takes up to about a minute; the apps keep retrying and reconnect by themselves. For an always-on server, change `plan: free` to `plan: starter`.
 
 #### Option C: just the Node server
 ```bash

@@ -9,7 +9,11 @@ services:
     buildCommand: npm install --omit=dev
     startCommand: node server.js
     healthCheckPath: /
-    plan: starter   # the free plan sleeps when idle, which takes hosts offline
+    # Free plan: Render puts the service to sleep after a period without
+    # traffic. While asleep every computer shows as offline; the first app
+    # to reconnect wakes it (takes up to about a minute). Use "starter"
+    # for an always-on server.
+    plan: free
     envVars:
       - key: CF_TURN_KEY_ID
         sync: false
