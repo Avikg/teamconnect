@@ -1,0 +1,69 @@
+{
+  "name": "relaydesk",
+  "productName": "RelayDesk",
+  "version": "1.0.0",
+  "description": "Open-source remote desktop: screen sharing, remote control, file transfer, chat and unattended access over encrypted WebRTC.",
+  "author": "RelayDesk",
+  "main": "app/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "server": "node server/server.js",
+    "icon": "node scripts/make-icon.js",
+    "dist": "node scripts/make-icon.js && electron-builder --win nsis --x64"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "node-turn": "^0.0.6"
+  },
+  "build": {
+    "appId": "com.relaydesk.app",
+    "productName": "RelayDesk",
+    "copyright": "RelayDesk contributors, MIT License",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "files": [
+      "app/**",
+      "server/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "app/input-agent.ps1"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "executableName": "RelayDesk"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "RelayDesk",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "include": "build/installer.nsh",
+      "artifactName": "RelayDesk-Setup-${version}.${ext}"
+    }
+  }
+}

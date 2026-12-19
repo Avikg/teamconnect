@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: mediastream:">
+  <title>RelayDesk session</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="session-app">
+  <header class="toolbar" id="toolbar">
+    <div class="tb-left">
+      <div class="brand-mark small"></div>
+      <div>
+        <div class="tb-title" id="peer-title">Connecting…</div>
+        <div class="tb-sub" id="peer-sub"></div>
+      </div>
+    </div>
+    <div class="tb-actions" id="tb-actions">
+      <div class="menu-wrap media-only">
+        <button class="tb-btn" data-menu="menu-display" title="Choose monitor">🖥<span>Monitor</span></button>
+        <div class="menu" id="menu-display"></div>
+      </div>
+      <div class="menu-wrap media-only">
+        <button class="tb-btn" data-menu="menu-quality" title="Picture quality">◐<span>Quality</span></button>
+        <div class="menu" id="menu-quality">
+          <button data-quality="auto" class="checked">Automatic</button>
+          <button data-quality="quality">Best quality</button>
+          <button data-quality="balanced">Balanced</button>
+          <button data-quality="speed">Fastest response</button>
+          <hr>
+          <button data-scale="fit" class="checked">Scale to window</button>
+          <button data-scale="actual">Original size</button>
+        </div>
+      </div>
+      <div class="menu-wrap media-only control-only">
+        <button class="tb-btn" data-menu="menu-keys" title="Send key combinations">⌨<span>Keys</span></button>
+        <div class="menu" id="menu-keys">
+          <button data-combo="ctrl-shift-esc">Ctrl+Shift+Esc (Task Manager)</button>
+          <button data-combo="alt-tab">Alt+Tab</button>
+          <button data-combo="win">Windows key</button>
+          <button data-combo="win-r">Win+R (Run)</button>
+          <button data-combo="win-d">Win+D (Show desktop)</button>
+          <button data-combo="win-e">Win+E (Explorer)</button>
+          <button data-combo="alt-f4">Alt+F4</button>
+          <button data-combo="printscreen">Print Screen</button>
+          <hr>
+          <button data-combo="lock">Lock remote computer</button>
+        </div>
+      </div>
+      <button class="tb-btn media-only control-only toggle" id="btn-viewonly" title="Stop sending mouse and keyboard">👁<span>View only</span></button>
+      <button class="tb-btn control-only toggle" id="btn-clip" title="Sync clipboard text both ways">📋<span>Clipboard</span></button>
+      <button class="tb-btn media-only toggle" id="btn-audio" title="Play the remote computer's sound">🔇<span>Sound</span></button>
+      <button class="tb-btn toggle" id="btn-files" title="Browse and transfer files">📁<span>Files</span></button>
+      <button class="tb-btn toggle" id="btn-chat" title="Chat">💬<span>Chat</span><i class="badge" id="chat-badge" hidden></i></button>
+      <button class="tb-btn" id="btn-info" title="Remote system info">ℹ<span>Info</span></button>
+      <button class="tb-btn media-only toggle" id="btn-record" title="Record session to a video file">⏺<span>Record</span></button>
+      <button class="tb-btn media-only" id="btn-full" title="Full screen (F11)">⛶<span>Full screen</span></button>
+      <button class="tb-btn danger" id="btn-end" title="Disconnect">⏻<span>End</span></button>
+    </div>
+  </header>
+
+  <div class="session-body">
+    <div class="stage" id="stage" tabindex="0">
+      <video id="screen" autoplay playsinline muted></video>
+      <div class="overlay" id="overlay">
+        <div class="overlay-card" id="overlay-card">
+          <div class="spinner"></div>
+          <div id="overlay-text">Connecting…</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel" id="panel" hidden>
+      <div class="panel-tabs">
+        <button data-tab="files" class="active">Files</button>
+        <button data-tab="chat">Chat</button>
+        <button class="icon-btn panel-close" id="panel-close" title="Close">✕</button>
+      </div>
+      <div class="panel-pane" id="pane-files">
+        <div class="fm-bar">
+          <button class="icon-btn" id="fm-up" title="Up">↑</button>
+          <button class="icon-btn" id="fm-home" title="Drives and folders">⌂</button>
+          <button class="icon-btn" id="fm-refresh" title="Refresh">⟳</button>
+          <input class="input fm-path" id="fm-path" spellcheck="false">
+        </div>
+        <div class="fm-list" id="fm-list"></div>
+        <div class="fm-actions">
+          <button class="btn small primary" id="fm-download" disabled>Download</button>
+          <button class="btn small" id="fm-upload">Upload here…</button>
+          <button class="btn small" id="fm-open-local">Open downloads</button>
+        </div>
+        <div class="dropzone" id="dropzone">Drop files here to send them to the remote folder</div>
+        <div class="xfers" id="xfers"></div>
+      </div>
+      <div class="panel-pane" id="pane-chat" hidden>
+        <div class="chat-log" id="chat-log"></div>
+        <form class="chat-form" id="chat-form">
+          <input class="input" id="chat-input" placeholder="Type a message…" autocomplete="off">
+          <button class="btn primary" type="submit">Send</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="statusbar" id="statusbar">
+    <span id="st-conn">—</span>
+    <span id="st-route"></span>
+    <span id="st-res"></span>
+    <span id="st-fps"></span>
+    <span id="st-rate"></span>
+    <span id="st-rtt"></span>
+    <span class="grow"></span>
+    <span id="st-time" class="mono"></span>
+  </footer>
+
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" id="modal-body"></div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="session.js"></script>
+</body>
+</html>

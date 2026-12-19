@@ -1,0 +1,52 @@
+# Complete RelayDesk internet server for one Linux VPS:
+#   - signal: rendezvous server (who is online, connection setup)
+#   - caddy:  HTTPS/WSS on 443 with an automatic Let's Encrypt certificate
+#   - coturn: TURN relay for networks that can't connect directly
+#
+# 1. Point a DNS name (e.g. relay.example.com) at the VPS.
+# 2. Open ports: 80/tcp, 443/tcp, 3478/tcp+udp, 49160-49200/udp.
+# 3. cp .env.example .env  and fill it in.
+# 4. docker compose up -d
+# Clients then use the server address  wss://relay.example.com
+services:
+  signal:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      TURN_SECRET: ${TURN_SECRET:?set TURN_SECRET in .env}
+      TURN_URLS: turn:${DOMAIN}:3478?transport=udp,turn:${DOMAIN}:3478?transport=tcp
+    expose:
+      - "8787"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [signal]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  coturn:
+    image: coturn/coturn:latest
+    restart: unless-stopped
+    network_mode: host   # relay ports must be reachable directly
+    command:
+      - -c
+      - /etc/coturn/turnserver.conf
+      - --static-auth-secret=${TURN_SECRET}
+      - --realm=${DOMAIN}
+      - --external-ip=${PUBLIC_IP:?set PUBLIC_IP in .env}
+    volumes:
+      - ./turnserver.conf:/etc/coturn/turnserver.conf:ro
+
+volumes:
+  caddy_data:
+  caddy_config:

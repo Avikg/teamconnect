@@ -1,0 +1,17 @@
+{
+  "name": "relaydesk-server",
+  "version": "1.0.0",
+  "description": "RelayDesk rendezvous (signaling) server with TURN relay credential issuing.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}

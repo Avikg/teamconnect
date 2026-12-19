@@ -1,0 +1,17 @@
+# Render blueprint: rendezvous server on Render + Cloudflare TURN for relaying.
+# Render only proxies HTTP/WebSocket, so the relay comes from Cloudflare.
+# Clients use  wss://<service-name>.onrender.com
+services:
+  - type: web
+    name: relaydesk-server
+    runtime: node
+    rootDir: server
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /
+    plan: starter   # the free plan sleeps when idle, which takes hosts offline
+    envVars:
+      - key: CF_TURN_KEY_ID
+        sync: false
+      - key: CF_TURN_API_TOKEN
+        sync: false

@@ -1,0 +1,4 @@
+{$DOMAIN} {
+	# WebSocket upgrade is handled automatically.
+	reverse_proxy signal:8787
+}

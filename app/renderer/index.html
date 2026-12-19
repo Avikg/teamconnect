@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: mediastream:">
+  <title>RelayDesk</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="main-app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <div class="brand-name">RelayDesk</div>
+        <div class="brand-sub">Remote desktop</div>
+      </div>
+    </div>
+    <nav>
+      <button class="nav-item active" data-page="remote"><span class="nav-ico">⇄</span>Remote control</button>
+      <button class="nav-item" data-page="contacts"><span class="nav-ico">☰</span>Contacts</button>
+      <button class="nav-item" data-page="history"><span class="nav-ico">⟲</span>History</button>
+      <button class="nav-item" data-page="settings"><span class="nav-ico">⚙</span>Settings</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div id="status" class="status"><span class="dot"></span><span id="status-text">Connecting…</span></div>
+      <div class="muted small" id="relay-label"></div>
+      <div class="muted small" id="server-label"></div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Remote control -->
+    <section class="page active" id="page-remote">
+      <h1>Remote control</h1>
+      <div class="cards">
+        <div class="card">
+          <h2>Let someone in</h2>
+          <p class="muted">Give your partner this ID and password to let them see and control this computer.</p>
+          <label class="field-label">Your ID</label>
+          <div class="big-id-row">
+            <div class="big-id" id="my-id">— — —</div>
+            <button class="icon-btn" id="copy-id" title="Copy ID">⧉</button>
+          </div>
+          <label class="field-label">Password</label>
+          <div class="big-id-row">
+            <div class="big-pw" id="my-pw">······</div>
+            <button class="icon-btn" id="copy-pw" title="Copy password">⧉</button>
+            <button class="icon-btn" id="regen-pw" title="New password">⟳</button>
+          </div>
+          <div class="unattended-line" id="unattended-line"></div>
+        </div>
+
+        <div class="card">
+          <h2>Connect to a partner</h2>
+          <p class="muted">Enter the ID shown on the other computer.</p>
+          <label class="field-label" for="partner-id">Partner ID</label>
+          <input id="partner-id" class="input input-lg" placeholder="123 456 789" inputmode="numeric" autocomplete="off" list="recent-ids">
+          <datalist id="recent-ids"></datalist>
+          <label class="field-label" for="partner-pw">Password</label>
+          <input id="partner-pw" class="input" type="password" placeholder="Partner's password" autocomplete="off">
+          <div class="mode-row">
+            <label class="radio"><input type="radio" name="mode" value="control" checked> Remote control</label>
+            <label class="radio"><input type="radio" name="mode" value="view"> View only</label>
+            <label class="radio"><input type="radio" name="mode" value="files"> File transfer</label>
+          </div>
+          <button class="btn primary wide" id="connect-btn">Connect</button>
+          <div class="form-error" id="connect-error"></div>
+        </div>
+      </div>
+
+      <div class="card sessions-card" id="incoming-card" hidden>
+        <h2>People connected to this computer</h2>
+        <div id="incoming-list"></div>
+      </div>
+    </section>
+
+    <!-- Contacts -->
+    <section class="page" id="page-contacts">
+      <div class="page-head">
+        <h1>Contacts</h1>
+        <div class="row">
+          <input id="contact-search" class="input" placeholder="Search contacts">
+          <button class="btn primary" id="add-contact">Add contact</button>
+        </div>
+      </div>
+      <div id="contact-list" class="contact-list"></div>
+    </section>
+
+    <!-- History -->
+    <section class="page" id="page-history">
+      <div class="page-head">
+        <h1>Connection history</h1>
+        <button class="btn" id="clear-history">Clear</button>
+      </div>
+      <table class="table">
+        <thead><tr><th>When</th><th>Direction</th><th>Partner</th><th>Type</th><th>Duration</th><th>Result</th></tr></thead>
+        <tbody id="history-body"></tbody>
+      </table>
+    </section>
+
+    <!-- Settings -->
+    <section class="page" id="page-settings">
+      <h1>Settings</h1>
+      <div class="settings">
+        <div class="card">
+          <h2>General</h2>
+          <label class="field-label" for="set-name">Computer name shown to partners</label>
+          <input id="set-name" class="input">
+          <label class="check"><input type="checkbox" id="set-startup"> Start RelayDesk when I sign in to Windows</label>
+          <label class="check"><input type="checkbox" id="set-minimized"> Start minimized to the tray</label>
+        </div>
+
+        <div class="card">
+          <h2>Unattended access</h2>
+          <p class="muted">A permanent password lets you connect to this computer when no one is in front of it. RelayDesk keeps running in the tray when its window is closed.</p>
+          <div id="unattended-status" class="pill"></div>
+          <label class="field-label" for="set-unattended">New permanent password</label>
+          <div class="row">
+            <input id="set-unattended" class="input" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+            <button class="btn" id="save-unattended">Set</button>
+            <button class="btn danger-ghost" id="clear-unattended">Remove</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Incoming connections</h2>
+          <label class="check"><input type="checkbox" id="set-confirm"> Ask me before anyone connects, even with the right password</label>
+          <label class="check"><input type="checkbox" id="set-control"> Allow partners to control mouse and keyboard</label>
+          <label class="check"><input type="checkbox" id="set-files"> Allow file transfer and file browsing</label>
+          <label class="check"><input type="checkbox" id="set-audio"> Share this computer's sound</label>
+          <label class="check"><input type="checkbox" id="set-clipboard"> Allow clipboard sync</label>
+        </div>
+
+        <div class="card">
+          <h2>Network</h2>
+          <label class="field-label" for="set-server">RelayDesk server</label>
+          <div class="row">
+            <input id="set-server" class="input" placeholder="wss://relay.example.com">
+            <button class="btn" id="use-default-server" hidden>Use default</button>
+          </div>
+          <p class="muted small">Both computers must use the same server. It only introduces the two computers. Screen, input and files go directly between them, end-to-end encrypted, or through the relay when their networks don't allow a direct path.</p>
+          <div id="relay-status" class="pill"></div>
+          <label class="check"><input type="checkbox" id="set-force-relay"> Always route sessions through the relay (hides this computer's IP address from partners; may be slower)</label>
+          <label class="check"><input type="checkbox" id="set-embedded"> Run the built-in server on this computer, port <input id="set-port" class="input input-xs" type="number" min="1" max="65535"></label>
+          <div class="muted small" id="lan-hint"></div>
+          <label class="field-label" for="set-ice">ICE servers (STUN/TURN, JSON)</label>
+          <textarea id="set-ice" class="input mono" rows="5" spellcheck="false"></textarea>
+          <p class="muted small">Add a TURN server for networks where direct connections fail, e.g. <code>{"urls":"turn:turn.example.com:3478","username":"u","credential":"p"}</code></p>
+        </div>
+        <div class="settings-actions">
+          <button class="btn primary" id="save-settings">Save settings</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modals -->
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" id="modal-body"></div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="host.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
