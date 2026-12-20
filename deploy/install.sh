@@ -72,6 +72,20 @@ if command -v ufw >/dev/null && ufw status | grep -q 'Status: active'; then
   ufw allow 3478/tcp >/dev/null
   ufw allow 3478/udp >/dev/null
   ufw allow 49160:49200/udp >/dev/null
+elif command -v iptables >/dev/null && iptables -S INPUT 2>/dev/null | grep -q -- '-j REJECT'; then
+  # Oracle Cloud (and some other) Ubuntu images block everything but SSH
+  # with iptables rules; add ours ahead of the REJECT and keep them on reboot.
+  say "Opening firewall ports (iptables)"
+  for rule in "-p tcp --dport 80" "-p tcp --dport 443" "-p tcp --dport 3478" \
+              "-p udp --dport 3478" "-p udp --dport 49160:49200"; do
+    # shellcheck disable=SC2086
+    iptables -C INPUT $rule -j ACCEPT 2>/dev/null || iptables -I INPUT 1 $rule -j ACCEPT
+  done
+  if command -v netfilter-persistent >/dev/null; then
+    netfilter-persistent save >/dev/null 2>&1 || true
+  elif [ -d /etc/iptables ]; then
+    iptables-save > /etc/iptables/rules.v4
+  fi
 fi
 
 say "Starting RelayDesk server, HTTPS proxy and relay"
@@ -90,6 +104,7 @@ if [ -n "$ok" ]; then
 else
   echo "The server is running but https://$DOMAIN is not reachable yet."
   echo "Check that your VPS provider's firewall allows: 80/tcp 443/tcp 3478/tcp+udp 49160-49200/udp"
+  echo "(Oracle Cloud: Networking > Virtual cloud networks > your VCN > Security Lists > Default > Add Ingress Rules)"
   echo "Logs: cd $DIR/deploy && docker compose logs --tail 50"
   say "Server address (once reachable):  wss://$DOMAIN"
 fi

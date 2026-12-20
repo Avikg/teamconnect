@@ -85,6 +85,7 @@ At the end it prints the address to use in RelayDesk, e.g. `wss://203-0-113-10.s
 
 - **No domain needed.** By default the server is named `<ip-with-dashes>.sslip.io`, a free name that always points at that IP. To use your own DNS name, point it at the VPS and run `... | sudo DOMAIN=relay.example.com bash`.
 - **Provider firewall.** Many providers (AWS, Oracle, GCP, Azure, Hetzner Cloud firewalls…) have a firewall in their web console. Allow these inbound ports there: **80/tcp, 443/tcp, 3478/tcp+udp, 49160–49200/udp**.
+- **Oracle Cloud Always Free** works well, and the script also opens the `iptables` rules that Oracle's Ubuntu images ship with. You still have to add the ingress rules in the console: *Networking → Virtual cloud networks → your VCN → Security Lists → Default Security List → Add Ingress Rules*.
 - **Updating.** Run the same command again. It pulls the latest code and keeps the relay secret.
 - **Logs.** `cd /opt/relaydesk/deploy && sudo docker compose logs --tail 50`.
 
