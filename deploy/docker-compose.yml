@@ -3,11 +3,13 @@
 #   - caddy:  HTTPS/WSS on 443 with an automatic Let's Encrypt certificate
 #   - coturn: TURN relay for networks that can't connect directly
 #
-# 1. Point a DNS name (e.g. relay.example.com) at the VPS.
+# Easiest: run deploy/install.sh on the VPS, which does all of this.
+# By hand:
+# 1. Point a DNS name at the VPS, or use <ip-with-dashes>.sslip.io.
 # 2. Open ports: 80/tcp, 443/tcp, 3478/tcp+udp, 49160-49200/udp.
 # 3. cp .env.example .env  and fill it in.
 # 4. docker compose up -d
-# Clients then use the server address  wss://relay.example.com
+# Clients then use the server address  wss://<DOMAIN>
 services:
   signal:
     build:
@@ -17,6 +19,7 @@ services:
     environment:
       TURN_SECRET: ${TURN_SECRET:?set TURN_SECRET in .env}
       TURN_URLS: turn:${DOMAIN}:3478?transport=udp,turn:${DOMAIN}:3478?transport=tcp
+      STUN_URLS: stun:${DOMAIN}:3478,stun:stun.l.google.com:19302
     expose:
       - "8787"
 

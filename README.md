@@ -67,21 +67,30 @@ This works the way TeamViewer does. Both computers sit behind their own routers 
 
 The session window's status bar shows which path is in use: *direct (P2P)* or *via relay (TURN)*. If the network changes mid-session (Wi-Fi drops, laptop switches networks), the app renegotiates the path automatically and shows "Reconnecting…".
 
-#### Option A: one Linux VPS, everything included (recommended)
-Any small VPS works (1 vCPU / 1 GB RAM). You need a DNS name pointing at it.
+#### Your own Linux VPS: one command (recommended)
+Any small Ubuntu or Debian VPS works (1 vCPU / 1 GB RAM is plenty), from any provider. SSH into it and run:
 
 ```bash
-git clone <this repo> && cd relaydesk/deploy
-cp .env.example .env          # set DOMAIN, PUBLIC_IP, TURN_SECRET
-docker compose up -d
+curl -fsSL https://raw.githubusercontent.com/Avikg/teamconnect/main/deploy/install.sh | sudo bash
 ```
 
-This runs the rendezvous server behind Caddy with automatic HTTPS, plus a [coturn](https://github.com/coturn/coturn) relay. Open ports 80/tcp, 443/tcp, 3478/tcp+udp and 49160–49200/udp. Then use `wss://relay.example.com` as the server address in both apps.
+The script:
+- installs Docker
+- detects the public IP
+- generates a relay secret
+- opens the ports if `ufw` is active
+- starts the rendezvous server behind Caddy (automatic HTTPS certificate), plus a [coturn](https://github.com/coturn/coturn) relay
 
-#### Option B: managed hosting with no server to maintain
-Deploy `render.yaml` on [Render](https://render.com), or run `server/` on any Node host with WebSocket support. Use Cloudflare's TURN service for the relay: create a TURN key in the Cloudflare dashboard (Realtime → TURN) and set `CF_TURN_KEY_ID` and `CF_TURN_API_TOKEN` on the server. Cloudflare relays on ports 3478, 443 and 80, which gets through most corporate firewalls. `render.yaml` uses Render's free plan, which sleeps after a while without traffic. While it sleeps, hosts appear offline, and waking it takes up to about a minute; the apps keep retrying and reconnect by themselves. For an always-on server, change `plan: free` to `plan: starter`.
+At the end it prints the address to use in RelayDesk, e.g. `wss://203-0-113-10.sslip.io`.
 
-#### Option C: just the Node server
+- **No domain needed.** By default the server is named `<ip-with-dashes>.sslip.io`, a free name that always points at that IP. To use your own DNS name, point it at the VPS and run `... | sudo DOMAIN=relay.example.com bash`.
+- **Provider firewall.** Many providers (AWS, Oracle, GCP, Azure, Hetzner Cloud firewalls…) have a firewall in their web console. Allow these inbound ports there: **80/tcp, 443/tcp, 3478/tcp+udp, 49160–49200/udp**.
+- **Updating.** Run the same command again. It pulls the latest code and keeps the relay secret.
+- **Logs.** `cd /opt/relaydesk/deploy && sudo docker compose logs --tail 50`.
+
+To set it up by hand instead: `cd deploy && cp .env.example .env`, fill it in, then `docker compose up -d`.
+
+#### Just the Node server (no Docker)
 ```bash
 cd server && npm install && node server.js
 ```
@@ -89,7 +98,6 @@ Relay options are set with environment variables (details at the top of [server/
 
 | Relay | Environment variables |
 |---|---|
-| Cloudflare TURN | `CF_TURN_KEY_ID`, `CF_TURN_API_TOKEN` |
 | coturn (shared secret) | `TURN_SECRET`, `TURN_URLS=turn:host:3478?transport=udp,turn:host:3478?transport=tcp` |
 | Any TURN, fixed user | `TURN_URLS`, `TURN_USERNAME`, `TURN_PASSWORD` |
 | Built-in (small setups) | `npm i node-turn`, then `TURN_BUILTIN=1`, `TURN_EXTERNAL_IP=<public IP>` |
@@ -127,8 +135,9 @@ Environment variables used for testing: `RELAYDESK_PROFILE`, `RELAYDESK_ID`, `RE
 ```
 server/server.js        rendezvous/signaling server (standalone or embedded)
 server/ice.js           hands out STUN + short-lived TURN relay credentials
+deploy/install.sh       one-command VPS setup
 deploy/                 docker-compose stack for a VPS (server + coturn + Caddy HTTPS)
-Dockerfile, render.yaml server image and Render blueprint
+Dockerfile              server image
 app/main.js             Electron main: config, auth, signaling client, capture, input, files, tray
 app/input-agent.ps1     Windows input injector (user32 SetCursorPos / mouse_event / keybd_event)
 app/preload.js          locked-down IPC bridge

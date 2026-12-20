@@ -6,9 +6,6 @@
  *
  * Pick one relay source with environment variables:
  *
- *   Cloudflare TURN (managed, global anycast):
- *     CF_TURN_KEY_ID, CF_TURN_API_TOKEN
- *
  *   coturn with shared secret (use-auth-secret / static-auth-secret):
  *     TURN_SECRET, TURN_URLS=turn:turn.example.com:3478,turns:turn.example.com:5349
  *
@@ -28,40 +25,8 @@ const list = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boole
 
 function createIceProvider(env = process.env, log = console.log) {
   const ttl = Math.min(172800, Math.max(600, Number(env.TURN_TTL) || 86400));
-  const stun = list(env.STUN_URLS || 'stun:stun.cloudflare.com:3478,stun:stun.l.google.com:19302');
+  const stun = list(env.STUN_URLS || 'stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302');
   const stunEntry = stun.length ? [{ urls: stun }] : [];
-
-  // --- Cloudflare ---------------------------------------------------------
-  if (env.CF_TURN_KEY_ID && env.CF_TURN_API_TOKEN) {
-    let cache = null; // { at, servers }
-    const url = `https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(env.CF_TURN_KEY_ID)}/credentials/generate-ice-servers`;
-    log('ICE: Cloudflare TURN');
-    return {
-      mode: 'cloudflare',
-      async get() {
-        // Reuse one credential set for an hour to stay well under rate limits.
-        if (cache && Date.now() - cache.at < 3600_000) return cache.servers;
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${env.CF_TURN_API_TOKEN}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ttl }),
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const body = await res.json();
-          let servers = Array.isArray(body.iceServers) ? body.iceServers : [body.iceServers];
-          // Browsers block port 53; drop such URLs if they ever appear.
-          servers = servers.map((s) => ({ ...s, urls: [].concat(s.urls).filter((u) => !/:53(\?|$)/.test(u)) }));
-          cache = { at: Date.now(), servers };
-          return servers;
-        } catch (e) {
-          log('ICE: Cloudflare credential request failed:', e.message);
-          return cache ? cache.servers : stunEntry;
-        }
-      },
-      close() {},
-    };
-  }
 
   // --- coturn shared secret (TURN REST API) -------------------------------
   if (env.TURN_SECRET && env.TURN_URLS) {

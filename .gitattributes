@@ -1,0 +1,6 @@
+# Shell scripts and server config run on Linux: always LF.
+*.sh text eol=lf
+deploy/* text eol=lf
+Dockerfile text eol=lf
+*.png binary
+*.ico binary
